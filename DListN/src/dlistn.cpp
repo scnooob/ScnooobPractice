@@ -1,57 +1,110 @@
-#include <iostream>
 #include "../include/dlistn.h"
-using namespace std;
+#include <stdexcept>
 
 bool DListInit(DList &L) {
-    L->next = nullptr;
-    L->prior = nullptr;
+    try {
+        L = new DNode;
+    } catch (const std::bad_alloc&) {
+        return false;
+    }
+    L->data = 0;
+    L->freq = 0;
+    L->next = L;
+    L->prior = L;
     return true;
 }
-bool ListFill(DList &L) {
-    DNode *tail = L;
-    cout << "请输入元素数量:\n";
-    int n;
-    cin >> n;
-    DNode *temp;
-    ElemType x;
-    for (int j = 0;j < n;j++) {
-        temp = new DNode;
-        cout << "请输入第" << j+1 << "个元素的值:\n";
-        cin >> x;
-        temp->data = x;
-        temp->next = nullptr;
-        temp->prior = tail;
-        tail->next = temp;
-        temp->freq = 0;
-        tail = temp;
-        L->prior = tail;
+
+bool ListFill(DList &L, const std::vector<ElemType> &values) {
+    if (!L) {
+        throw std::logic_error("List not initialized");
     }
-    cout << "链表填充完成!\n";
+    
+    if (values.empty()) {
+        return false;
+    }
+    
+    DNode *tail = L->prior;
+    
+    for (const ElemType &value : values) {
+        DNode *newNode = new DNode;
+        newNode->data = value;
+        newNode->freq = 0;
+        
+        newNode->prior = tail;
+        newNode->next = L;
+        tail->next = newNode;
+        L->prior = newNode;
+        
+        tail = newNode;
+    }
+    
     return true;
 }
-DNode *Locate(DList &L,ElemType x) {
-    if (!L || !L->next) {
-        throw runtime_error("链表为空!");
+
+DNode *Locate(DList &L, ElemType x) {
+    if (!L) {
+        throw std::logic_error("List not initialized");
     }
-    DNode *p = L,*pre;
-    while (p && p->data != x) {
-		p=p->next;
+    
+    DNode *target = L->next;
+    while (target != L && target->data != x) {
+        target = target->next;
     }
-    if (!p) {
-        throw runtime_error("链表中不存在该值!");
-    } else {
-        p->freq++;
-		if (p->prior == L || p->prior->freq > p->freq) return p;
-        if (p->next != nullptr) p->next->prior = p->prior;
-        p->prior->next = p->next;
-        pre = p->prior;
-        while (p != L && pre->freq < p->freq) {
-            pre = pre->prior;
-            p->next = pre->next;
-            if (pre->next != nullptr) pre->next->prior = p;
-            p->prior = pre;
-            pre->next =p;
-        }    
+    
+    if (target == L) {
+        return nullptr;
     }
-    return p;
+    
+    target->freq++;
+    
+    DNode *scan = target->prior;
+    while (scan != L && scan->freq < target->freq) {
+        scan = scan->prior;
+    }
+    
+    if (target->prior == scan) {
+        return target;
+    }
+    
+    target->prior->next = target->next;
+    target->next->prior = target->prior;
+    
+    target->prior = scan;
+    target->next = scan->next;
+    scan->next->prior = target;
+    scan->next = target;
+    
+    return target;
+}
+
+void DestroyList(DList &L) {
+    if (!L) {
+        return;
+    }
+    
+    DNode *current = L->next;
+    while (current != L) {
+        DNode *temp = current;
+        current = current->next;
+        delete temp;
+    }
+    
+    delete L;
+    L = nullptr;
+}
+
+std::vector<ElemType> ToVector(DList L) {
+    std::vector<ElemType> result;
+    
+    if (!L) {
+        return result;
+    }
+    
+    DNode *current = L->next;
+    while (current != L) {
+        result.push_back(current->data);
+        current = current->next;
+    }
+    
+    return result;
 }
