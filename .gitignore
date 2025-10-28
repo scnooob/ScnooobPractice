@@ -32,3 +32,5 @@
 *.app
 .vscode/
 *.yml
+output/
+**/output/
