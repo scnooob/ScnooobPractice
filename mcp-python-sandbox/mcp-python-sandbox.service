@@ -1,0 +1,40 @@
+[Unit]
+Description=MCP Python Sandbox SSE Server
+After=network.target
+Documentation=https://github.com/your-repo/ScnooobPractice
+
+[Service]
+Type=simple
+User=nobody
+Group=nogroup
+WorkingDirectory=/opt/mcp-python-sandbox
+EnvironmentFile=/opt/mcp-python-sandbox/config.env
+ExecStart=/opt/mcp-python-sandbox/venv/bin/python3 /opt/mcp-python-sandbox/server.py
+
+# 资源限制
+MemoryMax=400M
+CPUQuota=90%
+
+# 自动重启配置
+Restart=always
+RestartSec=5
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+# 安全沙箱配置
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mcp-python-sandbox
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+# 日志配置
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mcp-python-sandbox
+
+[Install]
+WantedBy=multi-user.target
